@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - NetraSearcherAI</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a365d',
+                        secondary: '#ed8936',
+                        accent: '#63b3ed',
+                        neutral: '#f7fafc',
+                        'neutral-dark': '#4a5568'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f7fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        .auth-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1);
+            border-color: #63b3ed;
+            transform: translateY(-1px);
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .strength-weak { background: #ef4444; }
+        .strength-medium { background: #f59e0b; }
+        .strength-strong { background: #10b981; }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #63b3ed;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="text-2xl font-bold text-primary">NetraSearcherAI</a>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="index.html" class="text-neutral-dark hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="results.html" class="text-neutral-dark hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Search</a>
+                        <a href="cart.html" class="text-neutral-dark hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">Cart</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full">
+            <!-- Logo and Title -->
+            <div class="text-center mb-8 fade-in">
+                <div class="text-4xl font-bold text-primary mb-2">NetraSearcherAI</div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Create Account</h2>
+                <p class="text-gray-600">Join our community of smart shoppers</p>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div class="auth-card rounded-2xl p-8 fade-in">
+                <form id="signUpForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="firstName" class="block text-sm font-semibold text-gray-700 mb-2">
+                                First Name
+                            </label>
+                            <input type="text" id="firstName" name="firstName" required 
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                   placeholder="John">
+                        </div>
+                        <div>
+                            <label for="lastName" class="block text-sm font-semibold text-gray-700 mb-2">
+                                Last Name
+                            </label>
+                            <input type="text" id="lastName" name="lastName" required 
+                                   class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                   placeholder="Doe">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Email Address
+                        </label>
+                        <input type="email" id="email" name="email" required 
+                               class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                               placeholder="john@example.com">
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Password
+                        </label>
+                        <input type="password" id="password" name="password" required 
+                               class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                               placeholder="Create a strong password">
+                        
+                        <!-- Password Strength Indicator -->
+                        <div class="mt-2">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs text-gray-600">Password Strength</span>
+                                <span id="passwordStrengthText" class="text-xs text-gray-600">Too Short</span>
+                            </div>
+                            <div class="password-strength bg-gray-200">
+                                <div id="passwordStrengthBar" class="password-strength strength-weak" style="width: 0%"></div>
+                            </div>
+                            <div class="mt-2 text-xs text-gray-600">
+                                <div class="flex items-center space-x-4">
+                                    <span id="length-check">✗ At least 8 characters</span>
+                                    <span id="uppercase-check">✗ One uppercase letter</span>
+                                </div>
+                                <div class="flex items-center space-x-4 mt-1">
+                                    <span id="lowercase-check">✗ One lowercase letter</span>
+                                    <span id="number-check">✗ One number</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="confirmPassword" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Confirm Password
+                        </label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required 
+                               class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                               placeholder="Confirm your password">
+                    </div>
+
+                    <div>
+                        <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">
+                            Phone Number (Optional)
+                        </label>
+                        <input type="tel" id="phone" name="phone" 
+                               class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                               placeholder="+1 (555) 123-4567">
+                    </div>
+
+                    <div class="flex items-start">
+                        <input type="checkbox" id="terms" name="terms" required 
+                               class="mt-1 rounded border-gray-300 text-accent focus:ring-accent">
+                        <label for="terms" class="ml-3 text-sm text-gray-600">
+                            I agree to the 
+                            <a href="#" class="text-accent hover:text-secondary transition-colors">Terms of Service</a>
+                            and 
+                            <a href="#" class="text-accent hover:text-secondary transition-colors">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-primary text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span id="submitText">Create Account</span>
+                        <div id="submitLoader" class="loading-spinner hidden"></div>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="mt-8 flex items-center">
+                    <div class="flex-1 border-t border-gray-300"></div>
+                    <div class="px-4 text-sm text-gray-500">OR</div>
+                    <div class="flex-1 border-t border-gray-300"></div>
+                </div>
+
+                <!-- Social Sign Up -->
+                <div class="mt-6 space-y-3">
+                    <button class="w-full bg-white border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        Sign up with Google
+                    </button>
+                    <button class="w-full bg-black text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2L13.09 8.26L20 9L15 14.74L16.18 21.02L10 17.77L3.82 21.02L5 14.74L0 9L6.91 8.26L10 2Z"></path>
+                        </svg>
+                        Sign up with Apple
+                    </button>
+                </div>
+
+                <!-- Sign In Link -->
+                <div class="mt-8 text-center">
+                    <p class="text-gray-600">
+                        Already have an account?
+                        <a href="signin.html" class="text-accent hover:text-secondary font-semibold transition-colors">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="text-2xl font-bold text-secondary mb-4">NetraSearcherAI</div>
+                <p class="text-gray-400 mb-6">Advanced search solutions for the modern web</p>
+                <div class="border-t border-gray-800 pt-6">
+                    <p class="text-gray-500 text-sm">© 2025 NetraSearcherAI. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        class SignUpManager {
+            constructor() {
+                this.passwordStrength = 0;
+                this.init();
+            }
+
+            init() {
+                this.initEventListeners();
+                this.initPasswordStrengthChecker();
+            }
+
+            initEventListeners() {
+                document.getElementById('signUpForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSignUp();
+                });
+
+                // Social sign up buttons
+                document.querySelectorAll('button').forEach(button => {
+                    if (button.textContent.includes('Google') || button.textContent.includes('Apple')) {
+                        button.addEventListener('click', () => {
+                            this.handleSocialSignUp(button.textContent.includes('Google') ? 'google' : 'apple');
+                        });
+                    }
+                });
+            }
+
+            initPasswordStrengthChecker() {
+                const passwordInput = document.getElementById('password');
+                passwordInput.addEventListener('input', (e) => {
+                    this.checkPasswordStrength(e.target.value);
+                });
+            }
+
+            checkPasswordStrength(password) {
+                let strength = 0;
+                const checks = {
+                    length: password.length >= 8,
+                    uppercase: /[A-Z]/.test(password),
+                    lowercase: /[a-z]/.test(password),
+                    number: /[0-9]/.test(password),
+                    special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+                };
+
+                // Update check marks
+                document.getElementById('length-check').textContent = checks.length ? '✓ At least 8 characters' : '✗ At least 8 characters';
+                document.getElementById('uppercase-check').textContent = checks.uppercase ? '✓ One uppercase letter' : '✗ One uppercase letter';
+                document.getElementById('lowercase-check').textContent = checks.lowercase ? '✓ One lowercase letter' : '✗ One lowercase letter';
+                document.getElementById('number-check').textContent = checks.number ? '✓ One number' : '✗ One number';
+
+                // Calculate strength
+                Object.values(checks).forEach(passed => {
+                    if (passed) strength++;
+                });
+
+                this.passwordStrength = strength;
+
+                // Update strength bar
+                const strengthBar = document.getElementById('passwordStrengthBar');
+                const strengthText = document.getElementById('passwordStrengthText');
+                
+                const percentage = (strength / Object.keys(checks).length) * 100;
+                strengthBar.style.width = percentage + '%';
+
+                // Update strength text and color
+                if (strength < 2) {
+                    strengthBar.className = 'password-strength strength-weak';
+                    strengthText.textContent = 'Too Weak';
+                } else if (strength < 4) {
+                    strengthBar.className = 'password-strength strength-medium';
+                    strengthText.textContent = 'Medium';
+                } else {
+                    strengthBar.className = 'password-strength strength-strong';
+                    strengthText.textContent = 'Strong';
+                }
+            }
+
+            handleSignUp() {
+                const formData = {
+                    firstName: document.getElementById('firstName').value.trim(),
+                    lastName: document.getElementById('lastName').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    password: document.getElementById('password').value,
+                    confirmPassword: document.getElementById('confirmPassword').value,
+                    phone: document.getElementById('phone').value.trim(),
+                    terms: document.getElementById('terms').checked
+                };
+
+                if (!this.validateForm(formData)) {
+                    return;
+                }
+
+                this.showLoading();
+
+                // Simulate API call
+                setTimeout(() => {
+                    this.createUser(formData);
+                }, 1500);
+            }
+
+            validateForm(data) {
+                // Required fields
+                if (!data.firstName) {
+                    this.showError('Please enter your first name');
+                    document.getElementById('firstName').focus();
+                    return false;
+                }
+
+                if (!data.lastName) {
+                    this.showError('Please enter your last name');
+                    document.getElementById('lastName').focus();
+                    return false;
+                }
+
+                if (!data.email) {
+                    this.showError('Please enter your email address');
+                    document.getElementById('email').focus();
+                    return false;
+                }
+
+                if (!this.isValidEmail(data.email)) {
+                    this.showError('Please enter a valid email address');
+                    document.getElementById('email').focus();
+                    return false;
+                }
+
+                if (!data.password) {
+                    this.showError('Please enter a password');
+                    document.getElementById('password').focus();
+                    return false;
+                }
+
+                if (data.password.length < 6) {
+                    this.showError('Password must be at least 6 characters long');
+                    document.getElementById('password').focus();
+                    return false;
+                }
+
+                if (data.password !== data.confirmPassword) {
+                    this.showError('Passwords do not match');
+                    document.getElementById('confirmPassword').focus();
+                    return false;
+                }
+
+                if (this.passwordStrength < 3) {
+                    this.showError('Please choose a stronger password');
+                    document.getElementById('password').focus();
+                    return false;
+                }
+
+                if (!data.terms) {
+                    this.showError('Please accept the terms and conditions');
+                    document.getElementById('terms').focus();
+                    return false;
+                }
+
+                return true;
+            }
+
+            createUser(data) {
+                // Check if user already exists
+                const existingUsers = JSON.parse(localStorage.getItem('users') || '[]');
+                if (existingUsers.find(user => user.email === data.email)) {
+                    this.onSignUpError('An account with this email already exists');
+                    return;
+                }
+
+                // Create new user
+                const userData = {
+                    id: Date.now(),
+                    firstName: data.firstName,
+                    lastName: data.lastName,
+                    email: data.email,
+                    phone: data.phone,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null
+                };
+
+                // Store user (in real app, this would be sent to server)
+                existingUsers.push(userData);
+                localStorage.setItem('users', JSON.stringify(existingUsers));
+                localStorage.setItem('user', JSON.stringify(userData));
+
+                this.onSignUpSuccess();
+            }
+
+            onSignUpSuccess() {
+                this.hideLoading();
+                
+                // Show success message
+                this.showSuccess('Account created successfully! Welcome to NetraSearcherAI!');
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const redirect = urlParams.get('redirect');
+                    
+                    if (redirect) {
+                        window.location.href = redirect;
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                }, 1500);
+            }
+
+            onSignUpError(message) {
+                this.hideLoading();
+                this.showError(message);
+            }
+
+            handleSocialSignUp(provider) {
+                this.showLoading();
+                
+                // Simulate social sign up
+                setTimeout(() => {
+                    // Create demo user for social sign up
+                    const userData = {
+                        id: Date.now(),
+                        firstName: provider,
+                        lastName: 'User',
+                        email: `${provider}@demo.com`,
+                        phone: '',
+                        createdAt: new Date().toISOString(),
+                        provider: provider
+                    };
+                    
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    this.onSignUpSuccess();
+                }, 2000);
+            }
+
+            showLoading() {
+                const submitButton = document.querySelector('button[type="submit"]');
+                const submitText = document.getElementById('submitText');
+                const submitLoader = document.getElementById('submitLoader');
+                
+                submitButton.disabled = true;
+                submitText.classList.add('hidden');
+                submitLoader.classList.remove('hidden');
+            }
+
+            hideLoading() {
+                const submitButton = document.querySelector('button[type="submit"]');
+                const submitText = document.getElementById('submitText');
+                const submitLoader = document.getElementById('submitLoader');
+                
+                submitButton.disabled = false;
+                submitText.classList.remove('hidden');
+                submitLoader.classList.add('hidden');
+            }
+
+            showError(message) {
+                this.showMessage(message, 'error');
+            }
+
+            showSuccess(message) {
+                this.showMessage(message, 'success');
+            }
+
+            showMessage(message, type) {
+                // Remove existing messages
+                document.querySelectorAll('.auth-message').forEach(el => el.remove());
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `auth-message p-4 rounded-lg mb-4 ${type === 'error' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+                messageDiv.textContent = message;
+
+                const form = document.getElementById('signUpForm');
+                form.insertBefore(messageDiv, form.firstChild);
+
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    messageDiv.remove();
+                }, 5000);
+            }
+
+            isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+        }
+
+        // Initialize sign up manager
+        const signUpManager = new SignUpManager();
+    </script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Testing Hub - SDET Automation Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .search-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .search-section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+
+        .search-section p {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* Basic Search Styles */
+        .basic-search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .search-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Autocomplete Styles */
+        .autocomplete-container {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .suggestions-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .suggestion-item:hover,
+        .suggestion-item.selected {
+            background-color: #edf2f7;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Filter Panel Styles */
+        .filters-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .filter-group h4 {
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .range-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        /* Advanced Search Styles */
+        .advanced-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .form-control {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Voice Search Styles */
+        .voice-search {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .voice-btn {
+            padding: 15px;
+            background: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            background: #38a169;
+            transform: scale(1.1);
+        }
+
+        .voice-btn.recording {
+            background: #e53e3e;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Results Area */
+        .results-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            margin-top: 20px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .results-count {
+            color: #4a5568;
+            font-weight: bold;
+        }
+
+        .sort-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-item {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .result-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .result-title {
+            color: #2b6cb0;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .result-snippet {
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .result-meta {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #4a5568;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-btn:hover {
+            background: #edf2f7;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Error States */
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #feb2b2;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #4a5568;
+        }
+
+        .no-results h3 {
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tags */
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .basic-search {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .filters-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .advanced-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Test Automation Helper Classes */
+        .qa-locator {
+            position: relative;
+        }
+
+        .qa-locator::before {
+            content: attr(data-testid);
+            position: absolute;
+            top: -25px;
+            left: 0;
+            background: #2d3748;
+            color: white;
+            padding: 2px 8px;
+            font-size: 10px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        .show-locators .qa-locator::before {
+            opacity: 1;
+        }
+
+        .locator-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #2d3748;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1002;
+        }
+    </style>
+</head>
+<body>
+    <button class="locator-toggle" onclick="toggleLocators()" data-testid="locator-toggle-btn">Show Locators</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1 data-testid="main-title">Search Testing Hub</h1>
+            <p data-testid="main-subtitle">Comprehensive SDET Automation Testing Platform</p>
+        </div>
+
+        <!-- Basic Search Section -->
+        <div class="search-section" data-testid="basic-search-section">
+            <h2 data-testid="basic-search-title">1. Basic Search</h2>
+            <p data-testid="basic-search-description">Simple keyword search with basic validation and results display</p>
+            
+            <div class="basic-search qa-locator" data-testid="basic-search-container">
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="basic-search-input"
+                       id="basicSearchInput"
+                       name="basicQuery"
+                       placeholder="Enter your search term..."
+                       maxlength="100"
+                       aria-label="Basic search input">
+                       
+                <button class="search-btn qa-locator" 
+                        data-testid="basic-search-btn"
+                        id="basicSearchBtn"
+                        onclick="performBasicSearch()"
+                        aria-label="Execute basic search">
+                    🔍 Search
+                </button>
+                
+                <button class="search-btn qa-locator" 
+                        data-testid="basic-clear-btn"
+                        id="basicClearBtn"
+                        onclick="clearBasicSearch()"
+                        style="background: #e53e3e;">
+                    Clear
+                </button>
+            </div>
+            
+            <div class="qa-locator" data-testid="basic-validation-messages" id="basicValidation"></div>
+        </div>
+
+        <!-- Autocomplete Search Section -->
+        <div class="search-section" data-testid="autocomplete-search-section">
+            <h2 data-testid="autocomplete-search-title">2. Autocomplete Search</h2>
+            <p data-testid="autocomplete-search-description">Search with real-time suggestions and typeahead functionality</p>
+            
+            <div class="autocomplete-container qa-locator" data-testid="autocomplete-container">
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="autocomplete-search-input"
+                       id="autocompleteInput"
+                       name="autocompleteQuery"
+                       placeholder="Start typing for suggestions..."
+                       oninput="showSuggestions(this.value)"
+                       onkeydown="handleKeyNavigation(event)"
+                       aria-label="Autocomplete search input"
+                       aria-autocomplete="list"
+                       aria-expanded="false"
+                       role="combobox">
+                       
+                <div class="suggestions-dropdown qa-locator" 
+                     data-testid="suggestions-dropdown" 
+                     id="suggestionsDropdown"
+                     role="listbox"></div>
+            </div>
+            
+            <button class="search-btn qa-locator" 
+                    data-testid="autocomplete-search-btn"
+                    onclick="performAutocompleteSearch()"
+                    style="margin-top: 15px;">
+                Search with Autocomplete
+            </button>
+        </div>
+
+        <!-- Filter Search Section -->
+        <div class="search-section" data-testid="filter-search-section">
+            <h2 data-testid="filter-search-title">3. Filter & Faceted Search</h2>
+            <p data-testid="filter-search-description">Advanced filtering with multiple criteria and dynamic results</p>
+            
+            <div class="basic-search qa-locator" data-testid="filter-search-container">
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="filter-search-input"
+                       id="filterSearchInput"
+                       placeholder="Search with filters...">
+                       
+                <button class="search-btn qa-locator" 
+                        data-testid="filter-search-btn"
+                        onclick="performFilterSearch()">
+                    🔍 Filter Search
+                </button>
+            </div>
+            
+            <div class="filters-panel qa-locator" data-testid="filters-panel">
+                <div class="filter-group qa-locator" data-testid="category-filter-group">
+                    <h4 data-testid="category-filter-title">Category</h4>
+                    <div class="checkbox-group qa-locator" data-testid="category-checkboxes">
+                        <label class="checkbox-item qa-locator" data-testid="category-electronics">
+                            <input type="checkbox" name="category" value="electronics" data-testid="category-electronics-checkbox">
+                            Electronics <span class="count">(23)</span>
+                        </label>
+                        <label class="checkbox-item qa-locator" data-testid="category-books">
+                            <input type="checkbox" name="category" value="books" data-testid="category-books-checkbox">
+                            Books <span class="count">(45)</span>
+                        </label>
+                        <label class="checkbox-item qa-locator" data-testid="category-clothing">
+                            <input type="checkbox" name="category" value="clothing" data-testid="category-clothing-checkbox">
+                            Clothing <span class="count">(67)</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-group qa-locator" data-testid="price-filter-group">
+                    <h4 data-testid="price-filter-title">Price Range</h4>
+                    <input type="range" 
+                           class="range-slider qa-locator" 
+                           data-testid="price-range-slider"
+                           id="priceRange"
+                           min="0" 
+                           max="1000" 
+                           value="500"
+                           oninput="updatePriceDisplay(this.value)">
+                    <div class="qa-locator" data-testid="price-display" id="priceDisplay">$0 - $500</div>
+                </div>
+                
+                <div class="filter-group qa-locator" data-testid="rating-filter-group">
+                    <h4 data-testid="rating-filter-title">Rating</h4>
+                    <div class="radio-group qa-locator" data-testid="rating-radios">
+                        <label class="radio-item qa-locator" data-testid="rating-all">
+                            <input type="radio" name="rating" value="all" checked data-testid="rating-all-radio">
+                            All Ratings
+                        </label>
+                        <label class="radio-item qa-locator" data-testid="rating-4plus">
+                            <input type="radio" name="rating" value="4" data-testid="rating-4plus-radio">
+                            4★ & Above
+                        </label>
+                        <label class="radio-item qa-locator" data-testid="rating-3plus">
+                            <input type="radio" name="rating" value="3" data-testid="rating-3plus-radio">
+                            3★ & Above
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="filter-group qa-locator" data-testid="availability-filter-group">
+                    <h4 data-testid="availability-filter-title">Availability</h4>
+                    <select class="form-control qa-locator" data-testid="availability-select" name="availability">
+                        <option value="all" data-testid="availability-all">All Items</option>
+                        <option value="in-stock" data-testid="availability-in-stock">In Stock</option>
+                        <option value="out-of-stock" data-testid="availability-out-of-stock">Out of Stock</option>
+                        <option value="pre-order" data-testid="availability-pre-order">Pre-Order</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="active-filters qa-locator" data-testid="active-filters" id="activeFilters"></div>
+            
+            <button class="search-btn qa-locator" 
+                    data-testid="clear-filters-btn"
+                    onclick="clearAllFilters()"
+                    style="background: #e53e3e;">
+                Clear All Filters
+            </button>
+        </div>
+
+        <!-- Advanced Search Section -->
+        <div class="search-section" data-testid="advanced-search-section">
+            <h2 data-testid="advanced-search-title">4. Advanced Search</h2>
+            <p data-testid="advanced-search-description">Complex query building with Boolean operators and field-specific searches</p>
+            
+            <div class="advanced-form qa-locator" data-testid="advanced-form">
+                <div class="form-group qa-locator" data-testid="exact-phrase-group">
+                    <label for="exactPhrase" data-testid="exact-phrase-label">Exact Phrase</label>
+                    <input type="text" 
+                           class="form-control qa-locator" 
+                           data-testid="exact-phrase-input"
+                           id="exactPhrase" 
+                           name="exactPhrase"
+                           placeholder="Enter exact phrase...">
+                </div>
+                
+                <div class="form-group qa-locator" data-testid="any-words-group">
+                    <label for="anyWords" data-testid="any-words-label">Any of these words</label>
+                    <input type="text" 
+                           class="form-control qa-locator" 
+                           data-testid="any-words-input"
+                           id="anyWords" 
+                           name="anyWords"
+                           placeholder="word1 word2 word3...">
+                </div>
+                
+                <div class="form-group qa-locator" data-testid="none-words-group">
+                    <label for="noneWords" data-testid="none-words-label">None of these words</label>
+                    <input type="text" 
+                           class="form-control qa-locator" 
+                           data-testid="none-words-input"
+                           id="noneWords" 
+                           name="noneWords"
+                           placeholder="exclude1 exclude2...">
+                </div>
+                
+                <div class="form-group qa-locator" data-testid="title-group">
+                    <label for="titleSearch" data-testid="title-label">Title contains</label>
+                    <input type="text" 
+                           class="form-control qa-locator" 
+                           data-testid="title-input"
+                           id="titleSearch" 
+                           name="titleSearch"
+                           placeholder="Search in title...">
+                </div>
+                
+                <div class="form-group qa-locator" data-testid="date-from-group">
+                    <label for="dateFrom" data-testid="date-from-label">Date From</label>
+                    <input type="date" 
+                           class="form-control qa-locator" 
+                           data-testid="date-from-input"
+                           id="dateFrom" 
+                           name="dateFrom">
+                </div>
+                
+                <div class="form-group qa-locator" data-testid="date-to-group">
+                    <label for="dateTo" data-testid="date-to-label">Date To</label>
+                    <input type="date" 
+                           class="form-control qa-locator" 
+                           data-testid="date-to-input"
+                           id="dateTo" 
+                           name="dateTo">
+                </div>
+            </div>
+            
+            <div class="qa-locator" data-testid="advanced-actions">
+                <button class="search-btn qa-locator" 
+                        data-testid="advanced-search-btn"
+                        onclick="performAdvancedSearch()">
+                    🔍 Advanced Search
+                </button>
+                
+                <button class="search-btn qa-locator" 
+                        data-testid="reset-advanced-btn"
+                        onclick="resetAdvancedForm()"
+                        style="background: #e53e3e; margin-left: 10px;">
+                    Reset Form
+                </button>
+                
+                <button class="search-btn qa-locator" 
+                        data-testid="preview-query-btn"
+                        onclick="previewQuery()"
+                        style="background: #38a169; margin-left: 10px;">
+                    Preview Query
+                </button>
+            </div>
+            
+            <div class="qa-locator" data-testid="query-preview" id="queryPreview" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- Voice Search Section -->
+        <div class="search-section" data-testid="voice-search-section">
+            <h2 data-testid="voice-search-title">5. Voice Search</h2>
+            <p data-testid="voice-search-description">Speech-to-text search functionality with microphone input</p>
+            
+            <div class="voice-search qa-locator" data-testid="voice-search-container">
+                <button class="voice-btn qa-locator" 
+                        data-testid="voice-record-btn"
+                        id="voiceBtn"
+                        onclick="toggleVoiceSearch()"
+                        aria-label="Voice search button">
+                    🎤
+                </button>
+                
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="voice-search-input"
+                       id="voiceSearchInput" 
+                       placeholder="Click microphone or type to search..."
+                       readonly>
+                       
+                <button class="search-btn qa-locator" 
+                        data-testid="voice-search-btn"
+                        onclick="performVoiceSearch()">
+                    Search
+                </button>
+            </div>
+            
+            <div class="qa-locator" data-testid="voice-status" id="voiceStatus"></div>
+        </div>
+
+        <!-- Real-time Search Section -->
+        <div class="search-section" data-testid="realtime-search-section">
+            <h2 data-testid="realtime-search-title">6. Real-time/Live Search</h2>
+            <p data-testid="realtime-search-description">Search results update automatically as you type</p>
+            
+            <div class="basic-search qa-locator" data-testid="realtime-search-container">
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="realtime-search-input"
+                       id="realtimeInput"
+                       placeholder="Results update as you type..."
+                       oninput="performRealtimeSearch(this.value)"
+                       debounce="300">
+                       
+                <button class="search-btn qa-locator" 
+                        data-testid="realtime-toggle-btn"
+                        id="realtimeToggle"
+                        onclick="toggleRealtimeSearch()">
+                    🔄 Auto: ON
+                </button>
+            </div>
+            
+            <div class="qa-locator" data-testid="realtime-indicator" id="realtimeIndicator"></div>
+        </div>
+
+        <!-- Error Handling Demo Section -->
+        <div class="search-section" data-testid="error-demo-section">
+            <h2 data-testid="error-demo-title">7. Error Handling Test Cases</h2>
+            <p data-testid="error-demo-description">Test various error scenarios and edge cases</p>
+            
+            <div class="basic-search qa-locator" data-testid="error-demo-container">
+                <input type="text" 
+                       class="search-input qa-locator" 
+                       data-testid="error-demo-input"
+                       id="errorDemoInput"
+                       placeholder="Try: empty, toolong, <script>, 404, timeout">
+                       
+                <button class="search-btn qa-locator" 
+                        data-testid="error-demo-btn"
+                        onclick="performErrorDemo()">
+                    Test Error
+                </button>
+            </div>
+            
+            <div class="qa-locator" data-testid="error-test-buttons">
+                <button class="search-btn qa-locator" 
+                        data-testid="empty-search-btn"
+                        onclick="testEmptySearch()"
+                        style="background: #e53e3e; margin: 5px;">
+                    Empty Search
+                </button>
+                
+                <button class="search-btn qa-locator" 
+                        data-testid="long-query-btn"
+                        onclick="testLongQuery()"
+                        style="background: #e53e3e; margin: 5px;">
+                    Very Long Query
+                </button>
+                
+                <button class="search-btn qa-locator" 
+                        data-testid="special-chars-btn"
+                        onclick="testSpecialChars()"
+                        style="background: #e53e3e; margin: 5px;">
+                    Special Characters
+                </button
